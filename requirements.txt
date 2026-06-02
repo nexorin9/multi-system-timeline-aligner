@@ -1,0 +1,6 @@
+pandas
+rich
+pyyaml
+openpyxl
+jinja2
+pytest

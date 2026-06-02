@@ -1,0 +1,122 @@
+# Multi-System-Timeline-Aligner 配置文件
+# 时间线矛盾检测配置
+
+# 时间序冲突容差（分钟）
+# 医嘱时间与护理执行时间差值小于此值时不报警
+time_tolerance_minutes: 5
+
+# 科室名称映射
+# 用于统一不同系统中的科室名称
+dept_mapping:
+  "心内科": "心血管内科"
+  "神内": "神经内科"
+  "消化内科": "消化科"
+  "呼吸内科": "呼吸科"
+  "ICU": "重症医学科"
+  "CCU": "心血管重症监护室"
+  "NICU": "神经重症监护室"
+  "PICU": "儿童重症监护室"
+  "急诊科": "急诊医学科"
+  "普外科": "普通外科"
+  "骨科": "骨外科"
+  "泌尿外科": "泌尿外科"
+  "神经外科": "神经外科"
+  "胸外科": "胸外科"
+  "妇产科": "妇产科"
+  "儿科": "小儿科"
+  "眼科": "眼科"
+  "耳鼻喉科": "耳鼻喉头颈外科"
+  "口腔科": "口腔科"
+  "皮肤科": "皮肤科"
+  "中医科": "中医内科"
+  "康复科": "康复医学科"
+  "麻醉科": "麻醉手术科"
+  "放射科": "医学影像科"
+  "检验科": "医学检验科"
+  "病理科": "病理科"
+  "超声科": "超声医学科"
+  "心电图": "心电诊断科"
+  "药剂科": "药学部"
+  "血库": "输血科"
+  "供应室": "消毒供应中心"
+  "手术室": "手术部"
+  "内镜室": "内镜诊疗中心"
+  "导管室": "心脏介入中心"
+
+# 矛盾检测规则
+# 定义哪些事件类型不能共存于特定时间窗口
+contradiction_rules:
+  # 时间序冲突规则
+  time_order:
+    # 护理执行时间不能早于医嘱时间（容差后）
+    nursing_before_order:
+      enabled: true
+      tolerance_minutes: 5
+      description: "护理执行时间早于医嘱时间"
+    # 计费时间不能早于护理执行时间
+    billing_before_nursing:
+      enabled: true
+      tolerance_minutes: 0
+      description: "计费时间早于护理执行时间"
+    # 计费时间不能早于医嘱时间
+    billing_before_order:
+      enabled: true
+      tolerance_minutes: 0
+      description: "计费时间早于医嘱时间"
+
+  # 数量不符规则
+  quantity_mismatch:
+    # 计费数量不能大于护理记录执行量
+    billing_qty_gt_nursing:
+      enabled: true
+      description: "计费数量大于护理记录执行量"
+    # 医嘱剂量与计费剂量不一致
+    dosage_mismatch:
+      enabled: true
+      tolerance_percent: 10
+      description: "医嘱剂量与计费剂量不一致（超过10%）"
+
+  # 金额差异规则
+  amount_discrepancy:
+    # 单次计费金额与标准费用不符
+    charge_amount_mismatch:
+      enabled: true
+      tolerance_percent: 5
+      description: "单次计费金额与标准费用不一致"
+    # 累计金额与明细合计不符
+    total_amount_mismatch:
+      enabled: true
+      description: "累计金额与明细合计不符"
+
+# 异常检测敏感度
+# 数值越高越敏感（更多报警）
+sensitivity:
+  high: 3   # 高敏感度：容差减少为1/3
+  medium: 5  # 中敏感度：标准容差
+  low: 10   # 低敏感度：容差扩大为2倍
+
+# 输出格式配置
+output:
+  # CLI输出配色方案
+  cli:
+    show_summary: true
+    show_details: true
+    show_dept_stats: true
+
+  # HTML报告配置
+  html:
+    include_charts: true
+    include_timeline: true
+    theme: "light"
+
+  # CSV/Excel导出配置
+  export:
+    include_raw_data: false
+    encoding: "utf-8-sig"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: "logs/aligner.log"
+  max_size_mb: 10
+  backup_count: 5
